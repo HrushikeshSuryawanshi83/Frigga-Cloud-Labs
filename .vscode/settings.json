@@ -1,0 +1,7 @@
+{
+  "editor.formatOnSave": false,
+  "editor.codeActionsOnSave": { "source.fixAll.eslint": "explicit" },
+  "eslint.workingDirectories": [{ "mode": "auto" }],
+  "files.exclude": { "**/node_modules": true, "client/dist": true },
+  "tailwindCSS.experimental.configFile": "client/tailwind.config.js"
+}

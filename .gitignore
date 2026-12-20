@@ -1,0 +1,28 @@
+# Dependencies
+node_modules/
+
+# Environment - never commit real secrets
+.env
+.env.*
+!.env.example
+
+# Builds
+client/dist/
+dist/
+build/
+coverage/
+
+# Logs
+logs/
+*.log
+npm-debug.log*
+
+# OS / editor
+.DS_Store
+Thumbs.db
+.idea/
+*.swp
+
+# Local uploads / temp
+tmp/
+.cache/
