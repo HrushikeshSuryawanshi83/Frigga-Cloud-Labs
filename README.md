@@ -1,345 +1,387 @@
-# TempoLink
+# TempoLink – Smart Transport Brokerage & Parcel Management System
 
-**Smart Transport Brokerage & Parcel Management Platform** — a full-stack MERN application that digitises a transport brokerage: take parcel requests, match and assign tempos/trucks, track deliveries, record money in and out, and see the margin on every trip.
+## 1. Project Overview
 
-> Customer pays ₹3,800 → tempo owner receives ₹3,000 → business profit ₹800.
-> TempoLink records both agreed prices, tracks what has actually been received and paid, and reports expected vs realised profit.
+TempoLink is a MERN-stack transport brokerage and parcel management application designed to simplify the daily operations of transport brokers.
 
----
+Transport brokers coordinate between customers and independent vehicle owners to arrange goods transportation. Managing customers, vehicle availability, bookings, assignments, payments and delivery updates manually can become difficult.
 
-## Contents
+TempoLink provides a centralized dashboard to manage these operations, track parcel bookings, identify suitable vehicles and monitor business finances.
 
-1. [Features](#features)
-2. [Tech stack](#tech-stack)
-3. [Project structure](#project-structure)
-4. [Quick start (7 steps)](#quick-start)
-5. [Environment variables & where to get them](#environment-variables)
-6. [Scripts](#scripts)
-7. [Business rules](#business-rules)
-8. [REST API reference](#rest-api-reference)
-9. [Testing](#testing)
-10. [Deployment](#deployment)
-11. [Security](#security)
-12. [Assumptions & design decisions](#assumptions--design-decisions)
-13. [Troubleshooting](#troubleshooting)
-14. [Code0 & screenshots](#code0--screenshots)
+The application includes a rule-based vehicle matching system that ranks suitable vehicles based on availability, capacity, vehicle type, pickup location and preferred routes.
 
----
+## 2. Features and Functionality
 
-## Features
+### Dashboard
+- Overview of total bookings, revenue, expenses and profit.
+- Booking status statistics.
+- Recent business activities.
 
-| Module | What it does |
-| --- | --- |
-| **Authentication** | Admin login with JWT, bcrypt password hashing, protected routes, logout, change password (old tokens are invalidated), secure seed script — no hardcoded credentials. |
-| **Dashboard** | Total / pending / active / delivered bookings, customers, vehicles, revenue, transport expenses, expected profit, realised profit, receivables & payables, 12-month revenue and profit charts, recent bookings, recent activity — all from live MongoDB data. |
-| **Customers** | Individual and business customers (GSTIN), search, filters, booking history, lifetime value and outstanding balance. Safe delete: customers with history are deactivated, never removed. |
-| **Vehicle owners** | Contact details, UPI ID, preferred routes, active/inactive, vehicles, trip history and payment history with outstanding payable. |
-| **Vehicles** | Multiple vehicles per owner, Indian registration validation (`MH12AB1234`, BH-series), type, capacity, current location, preferred routes, live availability, assignment history. |
-| **Parcel bookings** | Unique monthly booking IDs (`TL2612-00042`), pickup/destination with contacts, parcel description/count/weight, vehicle requirements, dates, customer price, owner price, expected profit. Lifecycle **Pending → Assigned → Picked Up → In Transit → Delivered**, plus validated cancellation. |
-| **Smart vehicle matching** | Transparent rule-based scoring (no fake AI): availability, type, capacity, current location vs pickup, vehicle and owner preferred routes, capacity fit. Shows reasons and why vehicles were excluded. |
-| **Assignment** | Assign vehicle + owner + agreed cost; vehicle claimed atomically (no double booking); re-assignment with mandatory reason; full assignment history. |
-| **Payments** | Customer receipts and owner payouts, cash / UPI / bank transfer, partial payments, refunds, overpayment protection, void with reason (audit trail), receivables and payables views. |
-| **Public tracking** | `/track` page for customers — shows progress only, never names, phone numbers, addresses or money. |
-| **Delivery confirmation** | Recipient name, date/time, notes and optional photo uploaded to Cloudinary (works without Cloudinary too). |
-| **Reports** | Daily and monthly revenue, expenses, expected and realised profit, booking statistics, pending payments, charts, and CSV export (summary, bookings, payments, receivables, payables). |
+### Customer Management
+- Add, update and manage customer information.
+- Support individual and business customers.
+- View customer booking history.
 
-UI: responsive sidebar layout, mobile drawer, dashboard cards, sortable/filterable tables, reusable forms, modals, confirmation dialogs, toasts, skeleton loading states, empty and error states.
+### Vehicle Owner Management
+- Manage vehicle owner contact information.
+- Maintain preferred routes.
+- View assignment and payment history.
 
-## Tech stack
+### Vehicle Management
+- Register vehicles with their capacity and vehicle type.
+- Manage vehicle location and availability.
+- Track vehicle trip status.
 
-**Frontend** React 18 · Vite 6 · JavaScript (ES2023) · Tailwind CSS 3 · React Router 7 · Axios · Recharts · Lucide React · React Hot Toast
-**Backend** Node.js 20+ · Express 4 · MongoDB · Mongoose 9 · JWT · bcryptjs · dotenv · cors · Zod 4 · Helmet · express-rate-limit
-**Uploads** Cloudinary + Multer (memory storage, streamed — nothing written to disk)
-**Testing** Jest · Supertest (+ `mongodb-memory-server-core` to run integration tests against a real, throw-away MongoDB)
-**Tooling** Nodemon · ESLint 9 · concurrently (npm workspaces monorepo)
+### Parcel Booking
+- Create and manage parcel bookings.
+- Generate unique monthly booking IDs.
+- Maintain pickup, destination and parcel details.
+- Track booking status and expected delivery dates.
 
-> Two small additions beyond the requested list, both dev-only: `concurrently` (runs client + server with one command, as requested) and `mongodb-memory-server-core` (gives Jest a real MongoDB without touching yours).
+### Smart Vehicle Matching
+- Filter vehicles based on availability, capacity and vehicle type.
+- Rank eligible vehicles using a rule-based scoring algorithm.
+- Consider pickup location and preferred routes.
+- Display matching scores and eligibility reasons.
 
-## Project structure
+### Vehicle Assignment
+- Assign suitable vehicles to bookings.
+- Support vehicle reassignment with reasons.
+- Maintain assignment history.
+- Prevent conflicting vehicle assignments.
 
-```
-tempolink/                    ← open THIS folder in VS Code
-├── package.json              ← root scripts (dev, build, test, seed…) + npm workspaces
-├── .env.example              ← copy to .env (single env file for everything)
-├── render.yaml               ← one-click Render deployment (API + built client)
+### Payment and Profit Management
+- Record customer receipts and vehicle owner payments.
+- Support partial payments and refunds.
+- Support payment voiding with audit information.
+- Track outstanding receivables and payables.
+- Calculate expected and realized business profit.
+
+### Parcel Tracking and Delivery
+- Public parcel tracking using booking ID.
+- Update parcel delivery status.
+- Record delivery confirmation and recipient details.
+- Support optional delivery proof photo uploads.
+
+### Reports
+- Daily and monthly business summaries.
+- Booking and payment reports.
+- Receivables and payables reports.
+- CSV export functionality.
+
+### Authentication and Security
+- JWT-based authentication.
+- Protected application routes.
+- Password hashing using bcrypt.
+- API validation and security middleware.
+- Rate limiting and security headers.
+
+## 3. Technology Stack
+
+| Layer | Technologies |
+|---|---|
+| Frontend | React.js, Vite, JavaScript |
+| Styling | Tailwind CSS |
+| Routing | React Router |
+| API Communication | Axios |
+| Backend | Node.js, Express.js |
+| Database | MongoDB, Mongoose |
+| Authentication | JWT, bcrypt |
+| Validation | Zod |
+| Charts | Recharts |
+| Icons | Lucide React |
+| Notifications | React Hot Toast |
+| Testing | Jest, Supertest |
+| Development Tools | Git, GitHub, VS Code, Code0 |
+
+## 4. Application Architecture
+
+TempoLink follows a modular MERN architecture using npm workspaces.
+
+### Project Structure
+
+```text
+tempolink/
+│
+├── client/
+│   └── src/
+│       ├── api/
+│       ├── components/
+│       ├── context/
+│       ├── hooks/
+│       ├── pages/
+│       └── utils/
+│
+├── server/
+│   └── src/
+│       ├── config/
+│       ├── controllers/
+│       ├── middleware/
+│       ├── models/
+│       ├── routes/
+│       ├── services/
+│       ├── utils/
+│       └── validators/
+│
 ├── docs/
-│   ├── CODE0_USAGE.md        ← template to log your real Code0 activities
-│   └── SCREENSHOTS.md        ← which screenshots to take and how
-├── server/                   ← Express API
-│   ├── src/
-│   │   ├── app.js            ← express app (exported for tests)
-│   │   ├── server.js         ← connects MongoDB and starts listening
-│   │   ├── config/           ← env loader (reads root .env), db, cloudinary
-│   │   ├── models/           ← User, Customer, VehicleOwner, Vehicle, Booking,
-│   │   │                       Assignment, Payment, DeliveryProof, Counter, ActivityLog
-│   │   ├── controllers/      ← thin HTTP handlers
-│   │   ├── services/         ← business logic (booking lifecycle, matching,
-│   │   │                       payments, stats, reports, activity)
-│   │   ├── validators/       ← Zod schemas
-│   │   ├── middleware/       ← auth, validate, errors, upload, rate limits
-│   │   ├── routes/           ← REST routes
-│   │   └── utils/            ← money (paise maths), pagination, CSV, dates (IST)
-│   ├── scripts/seed.js       ← admin seed + optional demo data
-│   └── tests/                ← unit, HTTP and integration tests
-└── client/                   ← React app
-    ├── vite.config.js        ← reads root .env, exposes only VITE_* vars
-    ├── vercel.json           ← SPA rewrites for Vercel
-    └── src/
-        ├── api/              ← axios client + typed service calls
-        ├── context/          ← AuthContext
-        ├── hooks/            ← useApi, useDebounce
-        ├── components/       ← layout, UI kit, shared (AsyncSelect, PaymentModal…)
-        ├── pages/            ← dashboard, customers, owners, vehicles, bookings,
-        │                       payments, reports, track, settings, login
-        └── utils/            ← formatting (₹, dates, statuses)
+│   ├── CODE0_USAGE.md
+│   ├── SCREENSHOTS.md
+│   ├── screenshots/
+│   └── code0-evidence/
+│
+├── .env.example
+├── .gitignore
+├── render.yaml
+└── package.json
 ```
 
-## Quick start
+### Frontend Architecture
 
-**Prerequisites:** Node.js **20 or newer** (`node -v`), npm 10+, and a MongoDB connection string (free MongoDB Atlas — see below — or a local MongoDB).
+The React frontend is organized into reusable components, pages, context providers, API utilities and custom hooks.
+
+- `App.jsx` – application routing.
+- `api/` – backend API communication.
+- `components/` – reusable UI and layout components.
+- `context/` – authentication state management.
+- `hooks/` – reusable React hooks.
+- `pages/` – application screens.
+- `utils/` – frontend utility functions.
+
+### Backend Architecture
+
+The Express backend follows a modular architecture with separation of responsibilities:
+
+- **Routes:** Define API endpoints.
+- **Controllers:** Handle incoming requests and responses.
+- **Services:** Contain business logic.
+- **Models:** Define MongoDB schemas and relationships.
+- **Middleware:** Handle authentication, validation and security.
+- **Validators:** Validate incoming data.
+
+### Core Backend Services
+
+| Service | Responsibility |
+|---|---|
+| `bookingService.js` | Booking lifecycle, assignment, reassignment and delivery |
+| `matchingService.js` | Vehicle eligibility and matching scores |
+| `paymentService.js` | Payments, refunds, voiding and outstanding balances |
+| `dashboardService.js` | Dashboard statistics |
+| `reportService.js` | Reports and CSV exports |
+| `activityService.js` | Activity audit records |
+| `statsService.js` | Financial and booking statistics |
+| `bookingRules.js` | Booking status transition rules |
+
+### Database Models
+
+The application uses MongoDB and Mongoose.
+
+Core models include:
+
+- `User`
+- `Customer`
+- `VehicleOwner`
+- `Vehicle`
+- `Booking`
+- `Assignment`
+- `Payment`
+- `DeliveryProof`
+- `ActivityLog`
+- `Counter`
+
+These models maintain relationships between customers, bookings, vehicle owners, vehicles, assignments and payment records.
+
+## 5. Setup and Installation
+
+### Prerequisites
+
+- Node.js 20 or later.
+- npm.
+- MongoDB Atlas account or a compatible MongoDB server.
+- Git.
+
+### Step 1: Clone the Repository
 
 ```bash
-# 1. Open the folder
-cd tempolink          # then: code .
+git clone https://github.com/HrushikeshSuryawanshi83/Frigga-Cloud-Labs.git
 
-# 2. Install everything (root + server + client) in one go
+cd Frigga-Cloud-Labs
+```
+
+### Step 2: Install Dependencies
+
+```bash
 npm install
+```
 
-# 3. Create your env file and fill in MONGODB_URI and JWT_SECRET (Cloudinary optional)
-cp .env.example .env          # Windows PowerShell: Copy-Item .env.example .env
+### Step 3: Configure Environment Variables
 
-# 4. Create the admin account
-npm run seed                  # or: npm run seed:demo  (admin + realistic demo data)
+Copy `.env.example` to `.env` in the project root.
 
-# 5. Start backend + frontend together
+Configure the required environment variables, including:
+
+```env
+MONGODB_URI=your_mongodb_connection_string
+JWT_SECRET=your_secure_jwt_secret
+```
+
+Refer to `.env.example` for the complete list of configuration options.
+
+Never commit your actual `.env` file or database credentials to GitHub.
+
+### Step 4: Seed the Database
+
+Run the seed command:
+
+```bash
+npm run seed
+```
+
+For demonstration data, use:
+
+```bash
+npm run seed:demo
+```
+
+### Step 5: Start the Application
+
+```bash
 npm run dev
-
-# 6. Open the app
-#    http://localhost:5173        (API runs on http://localhost:5000/api)
-
-# 7. Log in with ADMIN_EMAIL and the password from .env
-#    (or the generated password printed by the seed script)
 ```
 
-Generate a strong `JWT_SECRET`:
+## 6. Running the Application
 
-```bash
-node -e "console.log(require('crypto').randomBytes(48).toString('hex'))"
-```
+After starting the development servers:
 
-## Environment variables
+**Frontend:**
 
-There is **one** env file: `tempolink/.env` (git-ignored). The backend loads it directly; Vite is configured with `envDir: '..'` and only ever exposes variables that start with `VITE_`. Server secrets never reach the browser bundle (verified by building with dummy secrets and searching the output).
+http://localhost:5173
 
-| Variable | Required | Used by | What to put |
-| --- | --- | --- | --- |
-| `MONGODB_URI` | ✅ | server | Atlas connection string (below) or `mongodb://127.0.0.1:27017/tempolink` |
-| `JWT_SECRET` | ✅ | server | Long random string (≥ 32 chars in production) |
-| `JWT_EXPIRES_IN` | | server | Token lifetime, default `7d` |
-| `PORT` | | server | API port, default `5000` |
-| `NODE_ENV` | | server | `development` / `production` |
-| `CLIENT_URL` | | server | Allowed browser origin(s) for CORS, comma separated. Default `http://localhost:5173` |
-| `CLOUDINARY_CLOUD_NAME` | optional | server | Cloudinary cloud name |
-| `CLOUDINARY_API_KEY` | optional | server | Cloudinary API key |
-| `CLOUDINARY_API_SECRET` | optional | server | Cloudinary API secret |
-| `ADMIN_NAME` / `ADMIN_EMAIL` / `ADMIN_PASSWORD` | seed only | seed script | Initial admin. Leave `ADMIN_PASSWORD` blank to have a strong one generated and printed once |
-| `VITE_API_URL` | | client (public) | API base URL, default `http://localhost:5000/api`. Never put secrets in `VITE_*` |
+**Backend API:**
 
-If Cloudinary is not configured, everything works; delivery photos are simply disabled and the UI says so.
+Runs on the configured server port.
 
-### MongoDB Atlas (required for a cloud database)
+### Available Commands
 
-1. Sign up: <https://www.mongodb.com/cloud/atlas/register>
-2. Create a free **M0** cluster.
-3. **Database Access** → *Add New Database User* → username + password (avoid `@ : / ?` in the password, or URL-encode them).
-4. **Network Access** → *Add IP Address* → *Add Current IP Address* (for Render/Vercel hosting, add `0.0.0.0/0`).
-5. **Database** → *Connect* → *Drivers* → copy the string. Docs: <https://www.mongodb.com/docs/atlas/connect-to-database-deployment/>
-6. Paste into `.env`, replace `<password>` and add the database name `tempolink` before the `?`:
+| Command | Description |
+|---|---|
+| `npm run dev` | Starts frontend and backend together |
+| `npm run client` | Starts frontend |
+| `npm run server` | Starts backend |
+| `npm run build` | Builds the frontend |
+| `npm run test` | Runs tests |
+| `npm run seed` | Seeds the database |
 
-```env
-MONGODB_URI=mongodb+srv://tempolink_user:YourPassword@cluster0.abcde.mongodb.net/tempolink?retryWrites=true&w=majority
-```
+## 7. Screenshots and Demonstration
 
-### Cloudinary (optional — delivery proof photos)
+The application has been tested locally. A public production deployment is not currently available.
 
-1. Sign up: <https://cloudinary.com/users/register_free>
-2. Open the dashboard: <https://console.cloudinary.com/> → **Settings → API Keys** (or the *Product Environment Credentials* card on the home page).
-3. Copy **Cloud name**, **API Key** and **API Secret** into `.env`:
+Screenshots of the working application are included in the repository:
 
-```env
-CLOUDINARY_CLOUD_NAME=your_cloud_name
-CLOUDINARY_API_KEY=123456789012345
-CLOUDINARY_API_SECRET=your_api_secret
-```
+**[View Application Screenshots](docs/screenshots/)**
 
-Restart `npm run dev` after editing `.env` (nodemon also restarts automatically when `.env` changes).
+The screenshot index and descriptions are available here:
 
-## Scripts
+**[View Screenshots Documentation](docs/SCREENSHOTS.md)**
 
-Run from the **root** folder:
+The screenshots demonstrate the application's interface and implemented modules, including:
 
-| Command | What it does |
-| --- | --- |
-| `npm run dev` | Starts API (nodemon, port 5000) and React (Vite, port 5173) together |
-| `npm run server` | API only |
-| `npm run client` | Frontend only |
-| `npm run seed` | Creates the admin from `.env` (idempotent; `npm run seed -- --reset-password` resets it) |
-| `npm run seed:demo` | Admin + demo customers, owners, vehicles and ~24 bookings across 6 months (only into an empty database) |
-| `npm run build` | Production build of the React app → `client/dist` |
-| `npm start` | Starts the API in production mode (also serves `client/dist` when `NODE_ENV=production`) |
-| `npm test` | Jest + Supertest (unit, HTTP and integration tests) |
-| `npm run lint` | ESLint for server and client |
+- Dashboard
+- Customer and vehicle management
+- Booking management
+- Vehicle matching and assignment
+- Payment management
+- Parcel tracking
 
-## Business rules
+To explore the complete application, follow the setup instructions and run it locally.
 
-**Booking lifecycle**
+## 8. AI-Assisted Development Experience – Code0
 
-```
-pending ──assign──▶ assigned ──▶ picked_up ──▶ in_transit ──▶ delivered
-   │                  │  ▲ re-assign (reason required)   └──────────▲ (short trips may skip in_transit)
-   └──cancel──────────┴──cancel  (only before pickup)
-```
+I used Frigga's Code0 VS Code extension as an AI development assistant while working on TempoLink.
 
-* Assign, deliver and cancel have dedicated endpoints; skipping steps is rejected.
-* Cancelling releases the vehicle and closes the assignment. After pickup a booking can no longer be cancelled.
-* Bookings in progress or closed only allow editing notes and the expected delivery date.
+Code0 helped me understand the existing codebase, explore the application architecture, review business logic and investigate potential edge cases.
 
-**Money** (stored in rupees, calculated in integer paise to avoid floating-point errors)
+Rather than blindly accepting AI-generated suggestions, I used the actual source code and existing tests as references when reviewing its findings.
 
-| Figure | Definition |
-| --- | --- |
-| Expected profit | `customer agreed price − owner agreed price` (shown once the owner price is known) |
-| Revenue | Customer agreed price of **non-cancelled** bookings |
-| Transport expenses | Owner agreed price of non-cancelled bookings |
-| Received / Paid out | Net cash from customers / to owners (refunds subtracted, voided payments ignored) |
-| Realised profit | Received − paid out, for non-cancelled bookings |
-| Receivable / Payable | Agreed price − settled amount, per booking |
+My experience with Code0 focused on understanding the implementation and improving my ability to analyze and debug a full-stack application.
 
-* Overpayments are rejected; refunds cannot exceed what was paid; cancelled bookings accept refunds only.
-* Payments are never deleted — mistakes are **voided** with a reason and stay visible for audit.
-* If a vehicle is re-assigned after an advance was paid to the first owner, that advance still counts as money paid out (realised profit), while the new owner's payable is calculated from payments made to them.
-* Reports, dates and booking IDs use the business timezone **Asia/Kolkata**.
+Detailed prompts, responses, findings and verification notes are maintained in:
 
-**Smart matching** — hard filters: vehicle available, owner active, capacity ≥ max(weight, minimum capacity), required type (if any). Score out of 100: at pickup city +35, vehicle runs the route +30 (one end +10), owner prefers the route +15 (one end +5), capacity fit up to +20. Routes match in both directions and city names are compared case/punctuation-insensitively.
+**[Code0 Usage Documentation](docs/CODE0_USAGE.md)**
 
-## REST API reference
+## 9. Specific Code0 Activities
 
-Base URL `http://localhost:5000/api`. All responses: `{ success, data?, message?, errors? }`. Everything except *Public* needs `Authorization: Bearer <token>`. List endpoints accept `page`, `limit` (max 100), `search` and filters, and return `{ items, pagination: { page, limit, total, pages } }`.
+### Activity 1: Project Architecture Analysis
 
-| Method | Endpoint | Description |
-| --- | --- | --- |
-| GET | `/health` | Public. Health check |
-| GET | `/config` | Public. `{ uploadsEnabled }` |
-| GET | `/track/:bookingId` | Public. Shipment progress (no private or financial data). Rate limited |
-| POST | `/auth/login` | `{ email, password }` → `{ token, user }`. Rate limited (10 failures / 15 min) |
-| GET | `/auth/me` | Current user |
-| POST | `/auth/logout` | Stateless logout |
-| PUT | `/auth/password` | `{ currentPassword, newPassword }` → new token |
-| GET | `/dashboard` | Counts, financials, 12-month series, recent bookings & activity |
-| GET | `/reports/summary` | `groupBy=day\|month&from&to` |
-| GET | `/reports/export` | `type=summary\|bookings\|payments\|receivables\|payables` → CSV |
-| GET/POST | `/customers` | List (`type`, `status`) / create |
-| GET/PUT/DELETE | `/customers/:id` | Detail with stats / update / safe delete |
-| PATCH | `/customers/:id/status` | `{ isActive }` |
-| GET | `/customers/:id/bookings` | Booking history |
-| GET/POST | `/owners` | List / create |
-| GET/PUT/DELETE | `/owners/:id` | Detail with vehicles & stats / update / safe delete |
-| PATCH | `/owners/:id/status` | `{ isActive }` |
-| GET | `/owners/:id/payments` · `/owners/:id/assignments` | Payment and trip history |
-| GET/POST | `/vehicles` | List (`owner`, `vehicleType`, `availability`, `minCapacity`) / create |
-| GET/PUT/DELETE | `/vehicles/:id` | Detail / update / safe delete |
-| PATCH | `/vehicles/:id/availability` | `{ availability: available\|maintenance\|inactive }` |
-| GET | `/vehicles/:id/history` | Assignment history |
-| GET/POST | `/bookings` | List (`status` comma list, `customer`, `owner`, `vehicle`, `from`, `to`, `payment=receivable\|payable`, `sort`) / create |
-| GET/PUT | `/bookings/:id` | Detail incl. assignments & payments / update |
-| PATCH | `/bookings/:id/status` | `{ status: picked_up\|in_transit, note? }` |
-| POST | `/bookings/:id/cancel` | `{ reason }` |
-| GET | `/bookings/:id/matches` | Ranked vehicles (`all=true` includes ineligible with reasons) |
-| POST | `/bookings/:id/assign` | `{ vehicleId, agreedCost, notes?, reason? }` (reason required to re-assign) |
-| POST | `/bookings/:id/deliver` | JSON or multipart: `recipientName`, `deliveredAt?`, `notes?`, `photo?` (≤ 5 MB) |
-| GET/POST | `/payments` | List (`direction`, `method`, `from`, `to`, `voided=true`) / create `{ booking, direction: received\|paid, kind?: payment\|refund, amount, method, reference?, paidAt? }` |
-| GET | `/payments/outstanding` | `type=receivables\|payables` |
-| POST | `/payments/:id/void` | `{ reason }` |
+**Objective:** Understand the overall project structure.
 
-## Testing
+- Asked Code0 to inspect the actual TempoLink repository.
+- Analyzed frontend and backend folder structures.
+- Identified routes, controllers, services and database models.
+- Explored the relationships between the main business entities.
 
-```bash
-npm test
-```
+**Outcome:** Gained a clearer understanding of the application's architecture and business workflows.
 
-* **Unit tests** — money maths, lifecycle rules, matching engine, payment validation, Zod validators, CSV safety, report periods.
-* **HTTP tests** — auth guard, forged tokens, validation errors, CORS, security headers (no database needed).
-* **Integration tests** (`server/tests/integration/flow.test.js`) — the full business flow against a real MongoDB: login, customers, owners, vehicles, booking creation, matching, assignment, double-booking protection, re-assignment, payments (partial, overpayment, void, refund), delivery (JSON and multipart), cancellation, safe deletes, dashboard numbers, reports, CSV export, public-tracking privacy and token invalidation.
+### Activity 2: Vehicle Matching Logic Review
 
-Integration tests start an **in-memory MongoDB** automatically (first run downloads a ~70 MB binary and caches it). To use your own throw-away database instead, set `MONGODB_URI_TEST`. If neither is available the integration suite is reported as **skipped**, never as passed.
+**Objective:** Understand how the vehicle matching algorithm works.
 
-## Deployment
+**Files inspected:**
+- `matchingService.js`
+- Related vehicle and owner models.
+- Booking controllers and services.
+- `AssignVehicleModal.jsx`
+- Existing matching tests.
 
-### Option A — single Render service (simplest)
+**Code0 helped investigate:**
+- Vehicle eligibility filtering.
+- Weighted matching score calculation.
+- Pickup location matching.
+- Preferred route matching.
+- Capacity-based scoring.
+- Potential edge cases and inconsistencies.
 
-`render.yaml` builds the React app and serves it from Express on one URL.
+**Outcome:** Better understood the matching algorithm and identified areas requiring further investigation.
 
-1. Push the project to GitHub (<https://github.com/>) — see *Git setup* below.
-2. Render (<https://render.com/>) → **New → Blueprint** → pick the repo. Render reads `render.yaml`.
-3. Fill in the prompted values: `MONGODB_URI`, `CLIENT_URL` (your Render URL, e.g. `https://tempolink.onrender.com`), optional Cloudinary keys. `JWT_SECRET` is generated automatically.
-4. In Atlas **Network Access**, allow `0.0.0.0/0`.
-5. After the first deploy, open the Render **Shell** and run `npm run seed` (set `ADMIN_EMAIL`/`ADMIN_PASSWORD` env vars first, or read the generated password from the output).
+### Activity 3: Vehicle Type Validation Investigation
 
-### Option B — API on Render, frontend on Vercel
+**Objective:** Investigate a possible inconsistency between vehicle matching and vehicle assignment.
 
-* **Render** web service: root directory `server`, build `npm install`, start `npm start`, env vars as above, `CLIENT_URL=https://your-app.vercel.app`.
-* **Vercel** (<https://vercel.com/>): import the repo, root directory `client`, framework *Vite*, env `VITE_API_URL=https://your-api.onrender.com/api`. `client/vercel.json` already contains the SPA rewrite so deep links like `/track/TL2612-00001` work.
+- Asked Code0 to trace the assignment flow.
+- Requested inspection of `matchingService.js` and `bookingService.js`.
+- Asked whether a vehicle with a different type from the booking requirement could be assigned through a direct API request.
+- Requested an assessment of existing integration test coverage and a recommended fix.
 
-### Git setup (also needed for Code0)
+**Outcome:** Used the investigation to guide further examination of backend assignment validation. Refer to `docs/CODE0_USAGE.md` for the recorded investigation status and findings.
 
-```bash
-git init
-git add .
-git commit -m "Initial commit: TempoLink"
-git branch -M main
-git remote add origin https://github.com/<your-username>/tempolink.git
-git push -u origin main
-```
+### Additional Code0 Work
 
-`.gitignore` already excludes `.env`, `node_modules` and build output.
+Further reviews and investigations will be documented in `docs/CODE0_USAGE.md` as they are completed.
 
-## Security
+## Learning and Development
 
-* Passwords hashed with bcrypt (cost 12); password hash never serialised.
-* JWT auth with expiry; tokens issued before a password change are rejected.
-* Generic login error (no account enumeration) and login rate limiting; global API and tracking rate limits.
-* Helmet security headers and a Content-Security-Policy; strict CORS allow-list.
-* Zod validation on every write endpoint, whitelisted sort fields, escaped regex search (no ReDoS/NoSQL operator injection via search).
-* Upload limits (images only, 5 MB, memory only).
-* CSV export protected against spreadsheet formula injection.
-* Public tracking exposes no customer identity, contacts, addresses or money.
-* Secrets only in the root `.env`; only `VITE_API_URL` reaches the browser.
-* The JWT is kept in `localStorage` for simplicity — appropriate for an internal admin tool; for multi-user public deployments consider httpOnly cookies.
+Developing TempoLink provided practical experience in:
 
-## Assumptions & design decisions
+- Building a full-stack MERN application.
+- Designing and integrating REST APIs.
+- Modeling business entities and relationships using MongoDB.
+- Implementing JWT authentication and data validation.
+- Developing a rule-based vehicle matching algorithm.
+- Managing booking, assignment and payment workflows.
+- Testing, debugging and reviewing application logic.
+- Using AI-assisted development tools to understand and investigate a real-world codebase.
 
-* **Single admin role** (a `staff` role exists in the model for future use).
-* **Owner price can be unknown** at booking time; it is set or confirmed during assignment. Expected profit appears once it is known.
-* **Cancellation is allowed only before pickup.** Money already collected stays recorded; refunds are recorded explicitly.
-* **No hard deletes of business history**: customers/owners/vehicles with history are deactivated; payments are voided.
-* **Re-assignment is allowed only while `assigned`** (before pickup).
-* **Booking IDs** are sequential per month (`TL` + `YYMM` + 5-digit counter) using an atomic counter.
-* **MongoDB transactions are not required** (works on a free Atlas tier and a standalone local server); consistency is enforced with atomic conditional updates (e.g. vehicle claiming) and compensating steps.
-* **Matching is rule-based** by design, explainable, and tunable in `server/src/services/matchingService.js`.
+## Repository and Project Information
 
-## Troubleshooting
+**Project Name:** TempoLink – Smart Transport Brokerage & Parcel Management System
 
-| Problem | Fix |
-| --- | --- |
-| `Missing required environment variable(s)` | Create `tempolink/.env` from `.env.example` and fill `MONGODB_URI` and `JWT_SECRET`. |
-| `querySrv ENOTFOUND` / `bad auth` | Check the Atlas host, username/password (URL-encode special characters) and that your IP is in Network Access. |
-| `Cannot reach the server` in the UI | The API is not running or `VITE_API_URL` is wrong. Restart `npm run dev`. |
-| CORS error in the browser | Add the frontend URL to `CLIENT_URL` (comma separated for several). |
-| `Too many login attempts` | Wait 15 minutes (rate limit) or restart the API in development. |
-| Forgot the admin password | `npm run seed -- --reset-password` (uses `ADMIN_PASSWORD`, or prints a new one). |
-| Delivery photo not saved | Cloudinary keys missing or wrong; delivery is still recorded and the UI shows a warning. |
+**GitHub Repository:**
 
-## Code0 & screenshots
+https://github.com/HrushikeshSuryawanshi83/Frigga-Cloud-Labs
 
-* Code0 activity log template: [`docs/CODE0_USAGE.md`](docs/CODE0_USAGE.md) — fill it in with what you actually do in Code0.
-* Screenshot checklist: [`docs/SCREENSHOTS.md`](docs/SCREENSHOTS.md).
+**Live Demo:** Not currently deployed. The application can be run locally using the setup instructions above.
+
+**Technology:** MongoDB, Express.js, React.js and Node.js.
+
+---
+
+*Developed as part of the Frigga Cloud Labs Software Developer Intern practical assessment.*
